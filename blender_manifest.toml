@@ -1,0 +1,15 @@
+schema_version = "1.0.0"
+id = "astral_score"
+version = "1.2.0"
+name = "Astral Score · 星轨琴谱"
+tagline = "Turn MIDI into glowing piano score videos locally on Mac"
+maintainer = "Astral Score"
+type = "add-on"
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+platforms = ["macos-arm64", "macos-x64"]
+tags = ["Animation", "Sequencer"]
+[permissions]
+files = "Read MIDI and optional audio files and write rendered MP4 files"
+[build]
+paths_exclude_pattern = ["__pycache__/", "*.pyc", ".DS_Store", "*.zip"]
