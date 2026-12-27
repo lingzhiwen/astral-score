@@ -7,10 +7,12 @@
 ## 功能
 
 - **两种画面风格**：纵深双谱「跳珠」，或经典斜谱「流星」。
+- **和弦双球**：同一只手同时弹多个音时，用两个发光球表现，分别落在和弦两端。
+- **彗尾流光**：飞行光球拖着可调长度的尾迹，默认 0.34 秒，可拉长到 0.9 秒。
 - **双手分谱**：支持自动识别、按音高或按 MIDI 轨道分配高低声部。
 - **开箱即用**：内置三角钢琴音色，也可以导入自己的 WAV / MP3 音频。
 - **竖屏、横屏**：支持 3:4、9:16、16:9，最高 1080p / 60 fps。
-- **可调细节**：谱面间距、跳跃高度、余光、透视、光晕、片头标题等。
+- **可调细节**：谱面间距、跳跃高度、尾迹长度、余光、透视、光晕、片头标题等。
 - **本地处理**：不依赖在线服务，不上传 MIDI 或音频。
 
 ## 环境要求
@@ -32,7 +34,14 @@ brew install ffmpeg
 1. 在仓库根目录打包（或直接下载 Release 中的 zip）：
 
    ```bash
-   zip -r astral_score-1.2.0.zip blender_manifest.toml *.py pianokeys.tgz LICENSE THIRD_PARTY_NOTICES.md
+   zip -r astral_score-1.3.0.zip blender_manifest.toml *.py pianokeys.tgz LICENSE THIRD_PARTY_NOTICES.md
+   ```
+
+   也可以用 Blender 自带命令打包（会自动排除 `.git`、`__pycache__` 等）：
+
+   ```bash
+   "/Applications/Blender.app/Contents/MacOS/Blender" -b --factory-startup \
+     --command extension build --source-dir . --output-dir ..
    ```
 
 2. 打开 Blender，进入 **编辑 → 偏好设置 → 获取扩展**。
@@ -60,6 +69,8 @@ brew install ffmpeg
 | 卷谱速度 | 调整谱面间距，不改变音乐速度 |
 | 演奏倍速 | 0.5× 到 2×，仅影响视频节奏 |
 | 片头留白 | 音频开始前的画面预留时间 |
+| 尾迹长度 | 飞行光球身后彗尾的长度（秒），默认 0.34，调大尾巴更长；两种风格都生效 |
+| 和弦双球 | 同一只手同时按下多个音时显示两个发光球（分别落在和弦两端）；关闭则只显示一个 |
 | 余光 | 音符响过之后的发光停留时间 |
 | 透视强度 / 光晕 | 仅影响「纵深双谱」风格 |
 
@@ -67,12 +78,14 @@ brew install ffmpeg
 
 | 文件 | 作用 |
 | --- | --- |
-| `__init__.py` | Blender 插件入口、面板、后台任务与导出流程 |
-| `score.py` | MIDI 解析与音符整理 |
-| `film.py` | 逐帧绘制、音视频编码与合成 |
-| `ink.py` | 五线谱、谱号、符杠等视觉元素 |
-| `stage.py` | 「纵深双谱」场景与动效 |
-| `grand.py` | 内置钢琴音色渲染 |
+| `__init__.py` | Blender 插件入口：面板参数、后台任务、导出与预览 |
+| `worker.py` | 离线渲染进程：MIDI → 音轨 → 逐帧画面 → FFmpeg 合成 MP4 |
+| `score.py` | MIDI 解析（音符、踏板、速度、分谱）与轻量合成琴声 |
+| `music.py` | 把音符归并成「击键」（单音或和弦），计算落点与和弦双球位置 |
+| `ink.py` | Quartz/CoreText 绘图底层：路径、发光、文字、星空背景、彗尾 |
+| `film.py` | 「经典斜谱 · 流星」渲染器 |
+| `stage.py` | 「纵深双谱 · 跳珠」渲染器 |
+| `grand.py` | 内置三角钢琴采样渲染 |
 | `pianokeys.tgz` | 本地钢琴采样包 |
 | `blender_manifest.toml` | Blender 扩展清单 |
 
